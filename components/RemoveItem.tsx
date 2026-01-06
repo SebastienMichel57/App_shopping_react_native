@@ -3,19 +3,33 @@ import { FlatList } from "react-native";
 import styled from "styled-components/native";
 
 interface RemoveItemProps {
-  items: { id: string; text: string }[];
+  items: { id: string; text: string; quantity: number }[];
   removeItemFromCategory?: (article: string) => Promise<void>;
+  updateQuantity?: (itemId: string, delta: number) => Promise<void>;
 }
 
 
-const RemoveItem: React.FC<RemoveItemProps> = ({ items, removeItemFromCategory }) => {
+const RemoveItem: React.FC<RemoveItemProps> = ({ items, removeItemFromCategory, updateQuantity }) => {
     return (
         <FlatList
         data={items}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
         <ItemContainer>
-          <ItemText>{item.text}</ItemText>
+          <ItemInfo>
+            <ItemText>{item.text}</ItemText>
+            {updateQuantity && (
+              <QuantityContainer>
+                <QuantityButton onPress={() => updateQuantity(item.id, -1)} disabled={item.quantity <= 1}>
+                  <QuantityButtonText>-</QuantityButtonText>
+                </QuantityButton>
+                <QuantityText>{item.quantity}</QuantityText>
+                <QuantityButton onPress={() => updateQuantity(item.id, 1)} disabled={item.quantity >= 100}>
+                  <QuantityButtonText>+</QuantityButtonText>
+                </QuantityButton>
+              </QuantityContainer>
+            )}
+          </ItemInfo>
           {removeItemFromCategory && (
               <RemoveItemListButton onPress={() => removeItemFromCategory(item.text)}>
               <RemoveItemListText>Supprimer</RemoveItemListText>
@@ -42,9 +56,43 @@ border-radius: 10px;
 margin-bottom: 8px;
 `;
 
+const ItemInfo = styled.View`
+  flex: 1;
+  flex-direction: column;
+`;
+
 const ItemText = styled.Text`
   font-size: 16px;
   font-weight: bold;
+  margin-bottom: 8px;
+`;
+
+const QuantityContainer = styled.View`
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+`;
+
+const QuantityButton = styled.TouchableOpacity<{ disabled?: boolean }>`
+  background-color: ${props => props.disabled ? '#ccc' : '#007bff'};
+  width: 28px;
+  height: 28px;
+  border-radius: 16px;
+  justify-content: center;
+  align-items: center;
+`;
+
+const QuantityButtonText = styled.Text`
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+`;
+
+const QuantityText = styled.Text`
+  font-size: 16px;
+  font-weight: bold;
+  min-width: 30px;
+  text-align: center;
 `;
 
 const RemoveItemListButton = styled.TouchableOpacity`

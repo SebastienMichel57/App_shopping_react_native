@@ -15,6 +15,7 @@ import { Alert } from "react-native";
 interface Item {
   id: string;
   text: string;
+  quantity: number;
 }
 
 const AppContainer = styled.View`
@@ -57,7 +58,7 @@ export default function App() {
   const addItem = async () => {
     if (!input.trim()) return; // Vérifie si l'input est vide
     
-    const newItem: Item = { id: Date.now().toString(), text: input };
+    const newItem: Item = { id: Date.now().toString(), text: input, quantity: 1 };
   
     if (items.some((item) => item.text.toLowerCase() === newItem.text.toLowerCase())) {
       setTimeout(() => {
@@ -84,7 +85,7 @@ export default function App() {
 
   // Add an item from a category
   const addItemFromCategory = async (article: string) => {
-    const newItem: Item = { id: Date.now().toString(), text: article };
+    const newItem: Item = { id: Date.now().toString(), text: article, quantity: 1 };
   
     if (items.some((item) => item.text.toLowerCase() === newItem.text.toLowerCase())) {
       showToastMessage("Cet article est déjà dans la liste !");
@@ -95,6 +96,19 @@ export default function App() {
     setItems(newItems);
     await saveItems(newItems);
     showToastMessage("Article ajouté !");
+  };
+
+  // Update item quantity
+  const updateQuantity = async (itemId: string, delta: number) => {
+    const newItems = items.map((item) => {
+      if (item.id === itemId) {
+        const newQuantity = Math.max(1, Math.min(100, item.quantity + delta));
+        return { ...item, quantity: newQuantity };
+      }
+      return item;
+    });
+    setItems(newItems);
+    await saveItems(newItems);
   };
 
   // Delete an item
@@ -197,7 +211,7 @@ export default function App() {
         addItemFromCategory={addItemFromCategory}
         />
       )}
-      <RemoveItem items={items} removeItemFromCategory={confirmDeleteItem} />
+      <RemoveItem items={items} removeItemFromCategory={confirmDeleteItem} updateQuantity={updateQuantity} />
       <DeleteAllList deleteAllList={confirmDeleteAll} />
     </AppContainer>
   );
